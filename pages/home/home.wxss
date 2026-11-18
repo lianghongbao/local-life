@@ -81,10 +81,32 @@
   animation: skel-shimmer 1.5s infinite linear;
 }
 
-/* ===== 公告跑马灯 ===== */
-/* 抵消 home 最外层左右 padding,使 location-bar 左对齐屏边 */
-.location-bar-offset {
-  margin: 0 -24rpx;
+/* ===== 头部:定位 + 搜索 ===== */
+/* 定位条和搜索框合成一个视觉块,底部留白把公告条隔开 */
+.home-header {
+  padding-bottom: 20rpx;
+  background: transparent;
+}
+
+/* ===== 搜索状态提示条 ===== */
+.search-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 24rpx 16rpx;
+  padding: 12rpx 20rpx;
+  background: rgba(232, 83, 63, 0.08);
+  border-radius: var(--radius-sm);
+}
+.search-tip-text {
+  font-size: 24rpx;
+  color: var(--color-primary-deep);
+}
+.search-tip-clear {
+  font-size: 24rpx;
+  color: var(--color-primary);
+  font-weight: 500;
+  padding-left: 24rpx;
 }
 
 .notice-bar {
@@ -93,7 +115,8 @@
   background: var(--color-paper);
   border-radius: 999rpx;
   padding: 12rpx 24rpx;
-  margin-bottom: 24rpx;
+  /* 置顶:和下面的搜索框之间留白 */
+  margin: 20rpx 0 4rpx;
   box-shadow: var(--shadow-1);
 }
 .notice-bar-icon {

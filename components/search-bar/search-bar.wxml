@@ -1,0 +1,25 @@
+<!--components/search-bar/search-bar.wxml-->
+<!-- 搜索框:左侧带城市定位(点击重新定位),右侧是输入区 -->
+<view class="search-bar">
+  <!-- 城市定位:点击重新 GPS 定位 -->
+  <view class="search-loc" bindtap="onTapLocation">
+    <text class="search-loc-city">{{cityName || '定位中'}}</text>
+    <text wx:if="{{areaName}}" class="search-loc-area">{{areaName}}</text>
+    <text class="search-loc-arrow">⌄</text>
+  </view>
+
+  <view class="search-box">
+    <text class="search-icon">🔍</text>
+    <input
+      class="search-input"
+      type="text"
+      value="{{inputValue}}"
+      placeholder="{{placeholder}}"
+      placeholder-class="search-placeholder"
+      confirm-type="search"
+      focus="{{autofocus}}"
+      bindinput="onInput"
+      bindconfirm="onConfirm" />
+    <text wx:if="{{inputValue}}" class="search-clear" bindtap="onTapClear">✕</text>
+  </view>
+</view>

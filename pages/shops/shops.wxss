@@ -4,6 +4,11 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* ===== 头部:定位 + 搜索 ===== */
+.shops-header {
+  padding-bottom: 8rpx;
+}
+
 /* ===== 类目网格 ===== */
 .cat-grid {
   display: grid;
@@ -147,4 +152,25 @@
   padding: 32rpx 0;
   color: var(--color-ink-3);
   font-size: 24rpx;
+}
+
+/* ===== 搜索状态提示条 ===== */
+.search-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8rpx 24rpx 16rpx;
+  padding: 12rpx 20rpx;
+  background: rgba(232, 83, 63, 0.08);
+  border-radius: var(--radius-sm);
+}
+.search-tip-text {
+  font-size: 24rpx;
+  color: var(--color-primary-deep);
+}
+.search-tip-clear {
+  font-size: 24rpx;
+  color: var(--color-primary);
+  font-weight: 500;
+  padding-left: 24rpx;
 }

@@ -1,7 +1,28 @@
 <!--pages/shops/shops.wxml-->
 <view class="shops">
-  <!-- 定位条 -->
-  <location-bar bind:change="onLocationChange" />
+  <!-- 头部:定位控制器(无界面) + 搜索框(左侧带城市标签) -->
+  <view class="shops-header">
+    <!-- 定位控制器:无界面,只管 GPS -->
+    <location-bar
+      bind:change="onLocationChange"
+      bind:locate="onLocate"
+      id="locBar" />
+
+    <!-- 搜索框 -->
+    <search-bar
+      keyword="{{keyword}}"
+      city-name="{{cityName}}"
+      area-name="{{areaName}}"
+      placeholder="搜索店名、地址或介绍"
+      bind:search="onSearch"
+      bind:relocate="onRelocate" />
+  </view>
+
+  <!-- 搜索状态提示条 -->
+  <view wx:if="{{keyword}}" class="search-tip">
+    <text class="search-tip-text">正在搜索「{{keyword}}」</text>
+    <text class="search-tip-clear" bindtap="onClearSearch">清除</text>
+  </view>
 
   <!-- 类目网格 5 列 -->
   <view class="cat-grid">
@@ -40,8 +61,8 @@
 
     <view wx:if="{{list.length === 0 && !loading}}" class="empty">
       <view class="empty-emoji">🏪</view>
-      <view class="empty-text">该类目暂无收录</view>
-      <view class="empty-hint">点右下角分享一个吧</view>
+      <view class="empty-text">{{keyword ? '没有找到相关商家' : '该类目暂无收录'}}</view>
+      <view class="empty-hint">{{keyword ? '换个关键词试试' : '点右下角分享一个吧'}}</view>
     </view>
 
     <view wx:if="{{loading}}" class="loading">加载中...</view>

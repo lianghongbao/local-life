@@ -1,85 +1,81 @@
 // components/location-bar/location-bar.js
-const location = require('../../utils/location.js');
-
-// 复用 utils/location.js 的 reverseLocation(与 app.js bootstrapLocation 同一条后端路径)
-function clientReverse(lat, lng) {
-  return location.reverseLocation(lat, lng).then((r) => {
-    if (!r || !r.city_name) return null
-    return {
-      city_adcode: r.city_adcode || '',
-      city_name: r.city_name || '',
-      area_adcode: r.area_adcode || '',
-      area_name: r.area_name || '',
-      lat: lat, lng: lng
-    }
-  })
-}
+// 定位控制器(无界面):负责 GPS 定位,把城市/区通过事件抛给父组件
+//
+// 为什么没有界面:
+//   首页头部要压到两行以内(城市+搜索一行,公告一行),
+//   单独一条定位条会占掉一行。这个组件只管定位,展示交给父组件
+//   (通常是 search-bar 左侧的城市标签)。
+//
+// 定位流程(app.js bootstrapLocation 与本组件的分工):
+//   app.js onLaunch → bootstrapLocation() 拿经纬度 → 后端 reverse → 写 storage
+//   本组件 attached   → 优先读 app.globalData.bootstrapLocation(最新)
+//                     → 没有再读 storage 缓存
+//                     → 都没有才自己弹授权
+//
+// 为什么不用 storage 缓存打头:
+//   app.js 的 bootstrap 是异步的,组件 attached 往往跑在它之前。
+//   如果组件先读 storage 拿到 7 天前的旧位置就 return,
+//   等 app.js 拿到新位置时没人通知页面刷新 → 页面一直按旧位置过滤。
+//   所以这里改成"globalData 优先 + 轮询等 bootstrap",并且
+//   只有位置真的变了才 emit change,避免每次进页面都重查一次。
+const location = require('../../utils/location.js')
 
 Component({
-  properties: { autoFetch: { type: Boolean, value: true } },
+  properties: {
+    // 是否自动定位(关掉则只展示 storage 里的位置,不弹授权)
+    autoFetch: { type: Boolean, value: true }
+  },
+
   data: {
     loaded: false,
     hasLocation: false,
-    cityName: '',       // 主显示:城市名
-    areaName: '',       // 区名(备用)
+    cityName: '',       // 城市名
+    areaName: '',       // 区名
     cityAdcode: '',
     areaAdcode: '',
-    pickerVisible: false,
-    authStatus: '',     // 'granted' | 'denied' | 'failed' | ''
+    authStatus: '',     // 'granted' | 'denied' | 'failed' | 'throttled' | ''
   },
+
   lifetimes: {
     attached() { this._init() }
   },
-  pageLifetimes: {
-    show() {
-      // 从设置页返回,重新同步状态
-      const app = getApp()
-      const status = (app && app.globalData && app.globalData.bootstrapLocationStatus) || ''
-      const cached = app && app.globalData && app.globalData.bootstrapLocation
-      if (status === 'granted' && cached && cached.city_name) {
-        this._applyLocation(cached)
-        this.triggerEvent('change', { areaAdcode: cached.city_adcode, areaName: cached.city_name })
-      }
-    }
-  },
+
   methods: {
     /**
-     * 初始化:有缓存 → 显示;无缓存 → 立刻弹授权
+     * 初始化:globalData(最新) → storage 缓存 → 等 bootstrap → 弹授权
      */
     _init() {
       const app = getApp()
       const appStatus = (app && app.globalData && app.globalData.bootstrapLocationStatus) || ''
       const appLoc = app && app.globalData && app.globalData.bootstrapLocation
 
-      // 1) globalData 已有结果
+      // 1) app.js 已经定位好了(直接用,这是最新的)
       if (appStatus === 'granted' && appLoc && appLoc.city_name) {
-        this._applyLocation(appLoc)
+        this._applyAndNotify(appLoc)
         return
       }
 
-      // 2) storage 缓存
-      if (this.properties.autoFetch) {
-        const storageLoc = location.readLocation()
-        if (storageLoc && Date.now() - (storageLoc.ts || 0) < 7 * 24 * 3600 * 1000) {
-          this._applyLocation(storageLoc)
-          return
-        }
+      // 2) app.js 还在跑 → 轮询等它,别自己抢着弹授权
+      if (!appStatus) {
+        this.setData({ loaded: false })
+        this._waitForBootstrap(8000)
+        return
       }
 
-      // 3) 用户已明确拒绝过 → 不打扰,等用户点 chip
+      // 3) app.js 已结束但没结果(denied/failed)
       if (appStatus === 'denied') {
         this.setData({ loaded: true, hasLocation: false, authStatus: 'denied', cityName: '' })
         return
       }
 
-      // 4) app.js bootstrap 还在跑 → 轮询等结果,8s 超时后弹授权
-      this.setData({ loaded: false })
-      if (!appStatus) {
-        this._waitForBootstrap(8000)
+      // 4) 有 storage 缓存 → 展示缓存(但不弹授权,不打扰用户)
+      const cached = location.readLocation()
+      if (cached && cached.city_name && Date.now() - (cached.ts || 0) < 7 * 24 * 3600 * 1000) {
+        this._applyLocation(cached)
         return
       }
 
-      // app.js 已结束但没拿到结果 → 自己弹授权
+      // 5) 什么都没有 → 自己弹授权
       this._doAuthorize()
     },
 
@@ -94,7 +90,7 @@ Component({
         const s = (app && app.globalData && app.globalData.bootstrapLocationStatus) || ''
         const loc = app && app.globalData && app.globalData.bootstrapLocation
         if (s === 'granted' && loc && loc.city_name) {
-          this._applyLocation(loc)
+          this._applyAndNotify(loc)
           return
         }
         if (s === 'denied') {
@@ -114,6 +110,10 @@ Component({
       tick()
     },
 
+    /**
+     * 应用位置到组件状态
+     * @param {object} loc {city_adcode, city_name, area_adcode, area_name}
+     */
     _applyLocation(loc) {
       this.setData({
         loaded: true,
@@ -127,48 +127,51 @@ Component({
     },
 
     /**
-     * 点 chip:
-     * - 已有位置 → 重新定位(用户可能去新城市了)
-     * - 已拒绝 → openSetting modal
-     * - 其他 → 弹授权
+     * 定位成功 → 应用状态 + 通知父页面刷新
+     * 位置真的变了才通知,否则页面会白重查一次
+     * @param {object} loc {city_adcode, city_name, area_adcode, area_name}
      */
-    onOpenPicker() {
-      if (this.data.hasLocation) {
-        wx.showLoading({ title: '定位中...', mask: true })
-        this._fetchAndApply().finally(() => wx.hideLoading())
-        return
+    _applyAndNotify(loc) {
+      const cityAdcode = (loc && loc.city_adcode) || ''
+      const areaAdcode = (loc && loc.area_adcode) || ''
+      const changed = cityAdcode !== this.data.cityAdcode || areaAdcode !== this.data.areaAdcode
+      this._applyLocation(loc)
+      if (changed) {
+        this.triggerEvent('change', {
+          cityAdcode,
+          cityName: (loc && loc.city_name) || '',
+          areaAdcode,
+          areaName: (loc && loc.area_name) || ''
+        })
+      } else {
+        // 位置没变也要抛一次:父组件可能还没拿到城市名(比如首屏用的是缓存)
+        this.triggerEvent('locate', {
+          cityAdcode,
+          cityName: (loc && loc.city_name) || '',
+          areaAdcode,
+          areaName: (loc && loc.area_name) || ''
+        })
       }
-      const app = getApp()
-      const status = (app && app.globalData && app.globalData.bootstrapLocationStatus) || this.data.authStatus || ''
-      if (status === 'denied') {
-        this._goOpenSetting()
-        return
-      }
-      this._doAuthorize()
     },
 
-    /** 长按 chip:清除定位 */
-    onLongPressChip() {
-      if (!this.data.hasLocation) return
-      try { wx.removeStorageSync('userLocation') } catch (_) {}
-      const app = getApp()
-      if (app && app.globalData) {
-        app.globalData.bootstrapLocationStatus = ''
-        app.globalData.bootstrapLocation = null
-      }
-      this.setData({
-        loaded: true, hasLocation: false,
-        cityName: '', areaName: '',
-        cityAdcode: '', areaAdcode: '', authStatus: ''
-      })
-      this.triggerEvent('change', { areaAdcode: '', areaName: '' })
+    /**
+     * 重新定位一次(GPS)
+     * 由 search-bar 左侧的城市标签点击触发(经父组件转发)
+     */
+    relocate() {
+      wx.showLoading({ title: '定位中...', mask: true })
+      this._fetchAndApply().finally(() => wx.hideLoading())
     },
 
-    _doAuthorize() {
+    /**
+     * 弹授权 + 定位
+     * @param {Function} [onDone] 定位结束(成功或失败)后的回调
+     */
+    _doAuthorize(onDone) {
       wx.authorize({
         scope: 'scope.userLocation',
         success: () => {
-          this._fetchAndApply()
+          this._fetchAndApply().finally(() => { if (onDone) onDone() })
         },
         fail: (err) => {
           const isAuthErr = err && err.errMsg && err.errMsg.indexOf('authorize') >= 0
@@ -177,6 +180,7 @@ Component({
           if (app && app.globalData) app.globalData.bootstrapLocationStatus = status
           this.setData({ loaded: true, authStatus: status, cityName: '' })
           if (isAuthErr) this._goOpenSetting()
+          if (onDone) onDone()
         }
       })
     },
@@ -191,11 +195,11 @@ Component({
         }
         // 8s 兜底:reverse 即使没返回也强制结束,避免"一直定位中"挂死 UI
         const reverse = await Promise.race([
-          clientReverse(loc.latitude, loc.longitude),
+          location.reverseLocation(loc.latitude, loc.longitude),
           new Promise((_, reject) => setTimeout(() => reject(new Error('reverse timeout')), 8000))
         ])
         if (!reverse) {
-          this.setData({ loaded: true, authStatus: 'granted', pickerVisible: true })
+          this.setData({ loaded: true, authStatus: 'granted' })
           return
         }
         location.writeLocation(reverse)
@@ -204,11 +208,7 @@ Component({
           app.globalData.bootstrapLocationStatus = 'granted'
           app.globalData.bootstrapLocation = reverse
         }
-        this._applyLocation(reverse)
-        this.triggerEvent('change', {
-          areaAdcode: reverse.city_adcode,
-          areaName: reverse.city_name
-        })
+        this._applyAndNotify(reverse)
       } catch (e) {
         this.setData({ loaded: true, authStatus: 'failed', cityName: '' })
       }
@@ -257,21 +257,6 @@ Component({
           if (opened) this._fetchAndApply()
         }
       })
-    },
-
-    // picker(仅作为兜底,reverse 失败时让用户选区)
-    onPickerClose() { this.setData({ pickerVisible: false }) },
-    onAreaSelected(e) {
-      const { areaAdcode, areaName } = e.detail
-      location.setLocationOverride({ area_adcode: areaAdcode, area_name: areaName })
-      this.setData({ areaAdcode, areaName, pickerVisible: false })
-      this.triggerEvent('change', { areaAdcode, areaName })
-    },
-    onCitySelected(e) {
-      const { cityAdcode, cityName } = e.detail
-      location.setLocationOverride({ city_adcode: cityAdcode, city_name: cityName })
-      this.setData({ cityAdcode, pickerVisible: false })
-      setTimeout(() => { this.setData({ pickerVisible: true }) }, 100)
     }
   }
 })

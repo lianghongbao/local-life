@@ -1,0 +1,83 @@
+/* components/search-bar/search-bar.wxss */
+.search-bar {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 24rpx 0;
+}
+
+/* 左侧城市定位:和搜索框同一行,不单独占一层 */
+.search-loc {
+  display: flex;
+  align-items: baseline;
+  flex-shrink: 0;
+  margin-right: 16rpx;
+  max-width: 200rpx;
+}
+.search-loc-city {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-ink);
+  max-width: 140rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.search-loc-area {
+  font-size: 22rpx;
+  color: var(--color-ink-3);
+  margin-left: 6rpx;
+  max-width: 90rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.search-loc-arrow {
+  font-size: 20rpx;
+  color: var(--color-ink-3);
+  margin-left: 4rpx;
+  flex-shrink: 0;
+}
+
+.search-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 64rpx;
+  padding: 0 20rpx;
+  background: var(--color-paper);
+  border-radius: 999rpx;
+  box-shadow: var(--shadow-1);
+  min-width: 0;
+}
+
+.search-icon {
+  font-size: 28rpx;
+  margin-right: 12rpx;
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--color-ink);
+  height: 100%;
+  min-width: 0;
+}
+
+.search-placeholder {
+  color: var(--color-ink-3);
+}
+
+.search-clear {
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 40rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--color-ink-3);
+  color: #fff;
+  font-size: 24rpx;
+  opacity: 0.6;
+  flex-shrink: 0;
+}

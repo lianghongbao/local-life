@@ -31,12 +31,7 @@
 
   <!-- 真实内容 -->
   <view wx:else>
-  <!-- 定位条:外层 .location-bar-offset 用 margin: 0 -24rpx 抵消 home 最外层 padding -->
-  <view class="location-bar-offset">
-    <location-bar bind:change="onLocationChange" />
-  </view>
-
-  <!-- 公告跑马灯 -->
+  <!-- 公告跑马灯:放最顶部 -->
   <view wx:if="{{notices.length > 0}}" class="notice-bar" bindtap="onSeeAllNotices">
     <view class="notice-bar-icon">📣</view>
     <swiper
@@ -55,6 +50,28 @@
       </swiper-item>
     </swiper>
     <view class="notice-bar-more">›</view>
+  </view>
+
+  <!-- 头部:定位控制器(无界面) + 搜索框(左侧带城市标签),合成一行 -->
+  <view class="home-header">
+    <location-bar
+      bind:change="onLocationChange"
+      bind:locate="onLocate"
+      id="locBar" />
+
+    <search-bar
+      keyword="{{keyword}}"
+      city-name="{{cityName}}"
+      area-name="{{areaName}}"
+      placeholder="搜索帖子或本地商家"
+      bind:search="onSearch"
+      bind:relocate="onRelocate" />
+  </view>
+
+  <!-- 搜索状态提示条 -->
+  <view wx:if="{{keyword}}" class="search-tip">
+    <text class="search-tip-text">正在搜索「{{keyword}}」</text>
+    <text class="search-tip-clear" bindtap="onClearSearch">清除</text>
   </view>
 
   <!-- 轮播图 -->
@@ -124,8 +141,8 @@
 
     <view wx:if="{{(feedLeft.length + feedRight.length) === 0 && !loading}}" class="empty">
       <view class="empty-emoji">🌱</view>
-      <view class="empty-text">附近还没有分享</view>
-      <view class="empty-hint">欢迎第一个分享</view>
+      <view class="empty-text">{{keyword ? '没有找到相关内容' : '附近还没有分享'}}</view>
+      <view class="empty-hint">{{keyword ? '换个关键词试试' : '欢迎第一个分享'}}</view>
     </view>
 
     <!-- 两列瀑布流：左右分列，混合渲染 shop/post 卡 -->

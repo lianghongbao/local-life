@@ -1,6 +1,4 @@
 {
   "component": true,
-  "usingComponents": {
-    "area-picker": "./area-picker"
-  }
+  "usingComponents": {}
 }

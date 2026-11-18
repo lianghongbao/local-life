@@ -113,19 +113,8 @@ async function fetchLocation(forceRefresh) {
 }
 
 /**
- * 用户切换区/镇后写新值(保留原 lat/lng/ts,只覆盖区域信息)
- * @param {object} override {city_adcode?, city_name?, area_adcode?, area_name?, street_name?}
+ * 拿经纬度(微信原生)
  */
-function setLocationOverride(override) {
-  if (!override || typeof override !== 'object') {
-    return readLocation()
-  }
-  const cur = readLocation() || {}
-  const next = Object.assign({}, cur, override, { ts: Date.now() })
-  writeLocation(next)
-  return next
-}
-
 function wxGetLocation() {
   return new Promise(function (resolve, reject) {
     wx.getLocation({
@@ -265,7 +254,6 @@ module.exports = {
   readLocation: readLocation,
   writeLocation: writeLocation,
   fetchLocation: fetchLocation,
-  setLocationOverride: setLocationOverride,
   requestAuthorize: requestAuthorize,
   bootstrapLocation: bootstrapLocation,
   openLocationSetting: openLocationSetting,

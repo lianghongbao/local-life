@@ -3,6 +3,7 @@
   "enablePullDownRefresh": true,
   "backgroundColor": "#FAF6F1",
   "usingComponents": {
-    "location-bar": "/components/location-bar/location-bar"
+    "location-bar": "/components/location-bar/location-bar",
+    "search-bar": "/components/search-bar/search-bar"
   }
 }

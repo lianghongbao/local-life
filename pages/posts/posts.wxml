@@ -1,9 +1,21 @@
 <!--pages/posts/posts.wxml-->
 <view class="posts">
-  <!-- 定位条 + 类目 tab 一同包入 sticky-header,统一吸顶避免切类目时位置错位 -->
+  <!-- 定位控制器(无界面) + 搜索框(左侧带城市标签) + 类目 tab 一同包入 sticky-header,统一吸顶避免切类目时位置错位 -->
   <view class="sticky-header">
-    <!-- 定位条 -->
-    <location-bar bind:change="onLocationChange" />
+    <!-- 定位控制器:无界面,只管 GPS -->
+    <location-bar
+      bind:change="onLocationChange"
+      bind:locate="onLocate"
+      id="locBar" />
+
+    <!-- 搜索框 -->
+    <search-bar
+      keyword="{{keyword}}"
+      city-name="{{cityName}}"
+      area-name="{{areaName}}"
+      placeholder="搜索帖子标题或内容"
+      bind:search="onSearch"
+      bind:relocate="onRelocate" />
 
     <!-- 类目 tab -->
     <view class="tabs">
@@ -18,6 +30,12 @@
           <text class="tab-name">{{item.name}}</text>
         </view>
       </scroll-view>
+    </view>
+
+    <!-- 搜索状态提示条:告诉用户当前在搜什么,以及可一键退出 -->
+    <view wx:if="{{keyword}}" class="search-tip">
+      <text class="search-tip-text">正在搜索「{{keyword}}」</text>
+      <text class="search-tip-clear" bindtap="onClearSearch">清除</text>
     </view>
   </view>
 
@@ -50,8 +68,8 @@
 
     <view wx:if="{{list.length === 0 && !loading}}" class="empty">
       <view class="empty-emoji">🍃</view>
-      <view class="empty-text">暂无相关内容</view>
-      <view class="empty-hint">下拉刷新试试</view>
+      <view class="empty-text">{{keyword ? '没有找到相关内容' : '暂无相关内容'}}</view>
+      <view class="empty-hint">{{keyword ? '换个关键词试试' : '下拉刷新试试'}}</view>
     </view>
 
     <view wx:if="{{loading}}" class="loading">加载中...</view>

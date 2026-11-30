@@ -4,7 +4,6 @@
   <view class="back-bar">
     <view class="back-btn" hover-class="back-btn-hover" bindtap="onBack">
       <text class="back-icon">‹</text>
-      <text class="back-text">返回</text>
     </view>
   </view>
 

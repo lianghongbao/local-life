@@ -184,10 +184,13 @@ Page({
   },
 
   onPublish() {
+    const url = `/pages/post-create/post-create?type=${this.data.activeType || 1}`
     if (getApp().requireLogin()) {
-      wx.navigateTo({ url: '/pages/login/login' })
+      // 弹窗带「取消」，用户可以不登录直接返回继续浏览（审核要求）
+      // 登录成功后接着去发布页,不用再点一次
+      getApp().promptLogin('发布信息', { redirect: url })
       return
     }
-    wx.navigateTo({ url: `/pages/post-create/post-create?type=${this.data.activeType || 1}` })
+    wx.navigateTo({ url })
   }
 })

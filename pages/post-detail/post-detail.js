@@ -151,7 +151,7 @@ Page({
   async onSendComment() {
     // 未登录先去登录页(发评论是写操作)
     if (getApp().requireLogin()) {
-      wx.navigateTo({ url: '/pages/login/login' })
+      getApp().promptLogin('发表评论')
       return
     }
     const text = (this.data.commentInput || '').trim()
@@ -214,7 +214,7 @@ Page({
   onLikeTap(e) {
     // 未登录先去登录页(点赞是写操作,后端会 401)
     if (getApp().requireLogin()) {
-      wx.navigateTo({ url: '/pages/login/login' })
+      getApp().promptLogin('点赞')
       return
     }
     const { commentId, parentId } = e.currentTarget.dataset
@@ -280,7 +280,7 @@ Page({
   reportComment(commentId) {
     // 未登录先去登录页(举报是写操作)
     if (getApp().requireLogin()) {
-      wx.navigateTo({ url: '/pages/login/login' })
+      getApp().promptLogin('举报评论')
       return
     }
     wx.showActionSheet({
@@ -304,7 +304,7 @@ Page({
   confirmDelete(commentId, parentId) {
     // 未登录先去登录页,避免 401 弹"服务异常"
     if (getApp().requireLogin()) {
-      wx.navigateTo({ url: '/pages/login/login' })
+      getApp().promptLogin('删除评论')
       return
     }
     wx.showModal({

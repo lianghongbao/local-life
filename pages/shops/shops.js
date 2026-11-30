@@ -166,11 +166,13 @@ Page({
   },
 
   onShopIn() {
+    // 把当前选中的分类带过去,避免进入收录页时分类回退到默认值
+    const url = `/pages/shop-create/shop-create?category=${this.data.activeCategory}`
     if (getApp().requireLogin()) {
-      wx.navigateTo({ url: '/pages/login/login' })
+      // 弹窗带「取消」，用户可以不登录直接返回继续浏览（审核要求）
+      getApp().promptLogin('收录小店', { redirect: url })
       return
     }
-    // 把当前选中的分类带过去,避免进入收录页时分类回退到默认值
-    wx.navigateTo({ url: `/pages/shop-create/shop-create?category=${this.data.activeCategory}` })
+    wx.navigateTo({ url })
   }
 })

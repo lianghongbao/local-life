@@ -54,12 +54,12 @@ Page({
   },
 
   onMyPosts() {
-    if (getApp().requireLogin()) return this.onLoginTap()
+    if (getApp().requireLogin()) return getApp().promptLogin('查看我的发布')
     wx.navigateTo({ url: '/pages/my-posts/my-posts' })
   },
 
   onMyShops() {
-    if (getApp().requireLogin()) return this.onLoginTap()
+    if (getApp().requireLogin()) return getApp().promptLogin('查看我的收录')
     wx.navigateTo({ url: '/pages/my-shops/my-shops' })
   },
 
@@ -98,7 +98,7 @@ Page({
   },
 
   onEditProfile() {
-    if (getApp().requireLogin()) return this.onLoginTap()
+    if (getApp().requireLogin()) return getApp().promptLogin('编辑资料')
     wx.navigateTo({ url: '/pages/profile-edit/profile-edit' })
   },
 

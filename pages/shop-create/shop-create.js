@@ -74,6 +74,13 @@ Page({
     }
 
     // 普通收录模式:仅预填手机号,不弹任何定位授权
+    // 未登录时给出可取消的提示并退回上一页（不填表,避免白填一场）
+    if (getApp().requireLogin()) {
+      // 用户点「去登录」时 promptLogin 内部会跳登录页,这里不能再 navigateBack,
+      // 否则会把刚打开的登录页立刻关掉 → 死循环
+      getApp().promptLogin('收录小店', { backOnCancel: true })
+      return
+    }
     const user = getApp().globalData.userInfo
     const patch = {}
     if (user && user.phone) {

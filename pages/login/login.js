@@ -12,7 +12,17 @@ const { userApi, setToken } = require('../../utils/api.js')
 Page({
   data: {
     loading: false,
-    agreed: false
+    agreed: false,
+    // 登录成功后要去的页面(如发布页),为空则回上一页
+    redirect: ''
+  },
+
+  onLoad(query) {
+    // redirect 来自调用方:用户点「去登录」时带着原来的目标页,
+    // 登录成功后直接继续那个操作,不用用户再点一次
+    if (query && query.redirect) {
+      this.setData({ redirect: decodeURIComponent(query.redirect) })
+    }
   },
 
   /**
@@ -49,6 +59,11 @@ Page({
       wx.showToast({ title: '欢迎回来', icon: 'success' })
       setTimeout(() => {
         const pages = getCurrentPages()
+        // 有 redirect:登录成功后继续原来那个操作（跳过去,当前页让出栈）
+        if (this.data.redirect) {
+          wx.redirectTo({ url: this.data.redirect })
+          return
+        }
         if (pages.length > 1) wx.navigateBack()
         else wx.switchTab({ url: '/pages/home/home' })
       }, 600)
@@ -118,6 +133,29 @@ Page({
 
   toggleAgree() {
     this.setData({ agreed: !this.data.agreed })
+  },
+
+  /**
+   * 返回上一页
+   *   本页 navigationStyle=custom，没有原生导航栏返回键，必须自备。
+   *   如果是从首页/我的 tab 直接 switchTab 进来的（没有上一页），退回首页 tab。
+   */
+  onBack() {
+    const pages = getCurrentPages()
+    if (pages.length > 1) {
+      wx.navigateBack()
+    } else {
+      wx.switchTab({ url: '/pages/home/home' })
+    }
+  },
+
+  /**
+   * 跳过登录
+   *   不登录也能浏览首页/信息/公告，只在发布、收藏等需要身份的操作时才提示登录。
+   *   审核要求：不得强制用户登录才能体验，所以这里必须提供一个明确的可跳过路径。
+   */
+  onSkip() {
+    this.onBack()
   },
 
   goAgreement() {

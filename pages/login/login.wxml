@@ -1,5 +1,13 @@
 <!--pages/login/login.wxml-->
 <view class="login-page">
+  <!-- 返回按钮：本页 navigationStyle=custom 没有原生导航栏，必须自备返回/取消入口 -->
+  <view class="back-bar">
+    <view class="back-btn" hover-class="back-btn-hover" bindtap="onBack">
+      <text class="back-icon">‹</text>
+      <text class="back-text">返回</text>
+    </view>
+  </view>
+
   <!-- 顶部装饰：暖色渐变 + 圆形装饰 -->
   <view class="hero">
     <view class="hero-circle hero-circle-1"></view>
@@ -57,5 +65,10 @@
     </button>
 
     <view class="footer-hint">登录后可发布信息、收藏本地小店、查看历史</view>
+
+    <!-- 跳过登录：不登录也能浏览首页和信息，只有发布/收藏等操作才需要登录 -->
+    <view class="skip-login" hover-class="skip-login-hover" bindtap="onSkip">
+      <text class="skip-login-text">暂不登录，先随便逛逛</text>
+    </view>
   </view>
 </view>

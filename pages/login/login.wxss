@@ -6,6 +6,36 @@
   overflow: hidden;
 }
 
+/* ===== 返回栏（本页 navigationStyle=custom，无原生导航栏，需自备返回入口） ===== */
+.back-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  padding: calc(env(safe-area-inset-top) + 12rpx) 24rpx 12rpx;
+}
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4rpx;
+  height: 64rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.28);
+  color: #fff;
+  font-size: 28rpx;
+  line-height: 1;
+}
+.back-btn-hover {
+  background: rgba(255, 255, 255, 0.45);
+}
+.back-icon {
+  font-size: 40rpx;
+  line-height: 1;
+  margin-top: -4rpx;
+}
+
 /* ===== 顶部 hero 区 ===== */
 .hero {
   position: relative;
@@ -191,4 +221,19 @@
   font-size: 24rpx;
   color: var(--color-ink-3);
   letter-spacing: 1rpx;
+}
+
+/* ===== 跳过登录 ===== */
+.skip-login {
+  margin-top: 40rpx;
+  text-align: center;
+  padding: 16rpx;
+}
+.skip-login-hover {
+  opacity: 0.6;
+}
+.skip-login-text {
+  font-size: 26rpx;
+  color: var(--color-ink-3);
+  text-decoration: underline;
 }

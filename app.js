@@ -132,5 +132,46 @@ App({
       return true
     }
     return false
+  },
+
+  /**
+   * 需要登录时的引导弹窗（带取消按钮）
+   *
+   * 审核要求：不得强制用户登录才能体验、不得反复弹窗。
+   * 所以这里用 showModal 而不是直接 navigateTo 跳登录页：
+   *   - 弹窗有明确的「取消」按钮，用户可以不登录直接回到原页面继续浏览
+   *   - 只有用户主动点「去登录」才跳转登录页
+   *   - 登录页本身也带返回按钮，不做「死胡同」
+   *
+   * @param {string} [tip] 需要登录才能做的操作说明（如「发布信息」）
+   * @param {object} [opts]
+   * @param {boolean} [opts.backOnCancel=false] 点「取消」时是否退回上一页
+   *   （用于「已经进了发布页但未登录」的场景：表单填不了,退回上一页比留个空表单好）
+   * @param {string} [opts.redirect] 登录成功后要去的页面（如发布页）
+   *   传了就自动接着做那个操作,不用用户登录完再点一次
+   * @returns {boolean} true 表示用户未登录，调用方应中断后续流程
+   */
+  promptLogin(tip, opts = {}) {
+    const action = tip || '继续操作'
+    let loginUrl = '/pages/login/login'
+    if (opts.redirect) {
+      loginUrl += '?redirect=' + encodeURIComponent(opts.redirect)
+    }
+    wx.showModal({
+      title: '需要登录',
+      content: `${action}需要登录后进行。登录不影响浏览，你也可以取消并返回继续查看。`,
+      confirmText: '去登录',
+      cancelText: '取消',
+      success: (res) => {
+        if (res.confirm) {
+          wx.navigateTo({ url: loginUrl })
+        } else if (opts.backOnCancel) {
+          // 取消 = 用户不想登录,退回上一页继续浏览（不做「死胡同」）
+          wx.navigateBack()
+        }
+      }
+    })
+    // 无论如何都返回 true：调用方在未登录时必须中断后续流程
+    return true
   }
 })

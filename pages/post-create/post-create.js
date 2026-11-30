@@ -71,6 +71,13 @@ Page({
     }
 
     // 普通发布模式：仅填 type + contact,不弹任何定位授权
+    // 未登录时给出可取消的提示并退回上一页（不填表,避免白填一场）
+    if (getApp().requireLogin()) {
+      // 用户点「去登录」时 promptLogin 内部会跳登录页,这里不能再 navigateBack,
+      // 否则会把刚打开的登录页立刻关掉 → 死循环
+      getApp().promptLogin('发布信息', { backOnCancel: true })
+      return
+    }
     const t = parseInt(query.type || '1', 10)
     this.setData({
       'form.type': t,

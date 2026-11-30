@@ -122,6 +122,9 @@
 .post-time {
   flex-shrink: 0;
 }
+.post-comment {
+  flex-shrink: 0;
+}
 
 /* ===== 浮动按钮 ===== */
 .fab {

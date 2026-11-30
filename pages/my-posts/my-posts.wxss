@@ -108,6 +108,9 @@
   color: var(--color-ink-3);
   font-size: 22rpx;
 }
+.post-comment {
+  flex-shrink: 0;
+}
 .post-edit {
   margin-left: auto;
   font-size: 24rpx;

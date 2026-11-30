@@ -30,6 +30,7 @@
         <view class="post-address">📍 {{item.area}}</view>
         <view class="post-meta">
           <text class="post-contact">📞 {{item.contact}}</text>
+          <text wx:if="{{item.comment_count}}" class="post-comment">💬 {{item.comment_count}}</text>
           <text class="post-time">{{item.time}}</text>
         </view>
         <view class="post-actions">
